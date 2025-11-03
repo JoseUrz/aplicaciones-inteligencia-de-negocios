@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BI en Salud - Hospital Albert Einstein</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React y ReactDOM desde CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        }
+        .slide-content {
+            animation: fadeIn 0.5s ease-in;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .icon {
+            width: 1em;
+            height: 1em;
+            vertical-align: middle;
+            fill: currentColor;
+        }
+        /* Personalizar scrollbar */
+        .slide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        .slide-content::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        .slide-content::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.4);
+            border-radius: 5px;
+        }
+        .slide-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Componentes de iconos simplificados
+        const Activity = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+        );
+
+        const Database = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
+        );
+
+        const BarChart3 = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 3v18h18"></path>
+                <path d="M18 17V9"></path>
+                <path d="M13 17V5"></path>
+                <path d="M8 17v-3"></path>
+            </svg>
+        );
+
+        const Microscope = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M6 18h8"></path>
+                <path d="M3 22h18"></path>
+                <path d="M14 22a7 7 0 1 0 0-14h-1"></path>
+                <path d="M9 14h2"></path>
+                <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"></path>
+                <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"></path>
+            </svg>
+        );
+
+        const Users = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        );
+
+        const Award = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="8" r="7"></circle>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </svg>
+        );
+
+        const TrendingUp = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+
+        const FileText = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+        );
+
+        const ChevronLeft = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        );
+
+        const ChevronRight = ({ className }) => (
+            <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        );
+
+        function InfografiaBI() {
+            const [currentSlide, setCurrentSlide] = useState(0);
+
+            const slides = [
+                // SLIDE 1: PORTADA
+                {
+                    id: 'portada',
+                    content: (
+                        <div className="slide-content flex flex-col items-center justify-center bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 text-white px-8">
+                            <Activity className="w-24 h-24 mb-6" style={{animation: 'pulse 2s infinite'}} />
+                            <h1 className="text-5xl font-bold text-center mb-4">
+                                Business Intelligence en Salud
+                            </h1>
+                            <h2 className="text-3xl font-semibold text-center mb-6">
+                                Hospital Israelita Albert Einstein
+                            </h2>
+                            <p className="text-xl text-center mb-8 text-blue-100">
+                                Caso de Estudio: Implementación de BI en Sector Salud                                
+                            </p>
+                            <div className="flex items-center gap-4 text-sm text-blue-200">
+                                <span>São Paulo, Brasil</span>
+                                <span>•</span>
+                                <span>2013-2025</span>
+                                <span>•</span>
+                                <span>#1 en Latinoamérica</span>
+                                <span>•</span>
+                                <span>José Urzola Gomez</span>
+                                <span>•</span>
+                                <span>Esp. Transformacion Digital</span>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 2: CONTEXTO
+                {
+                    id: 'contexto',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-blue-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <Activity className="w-10 h-10 text-blue-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Contexto del Hospital</h2>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                    <div className="bg-white p-6 rounded-2xl shadow-lg border-l-4 border-blue-600">
+                                        <h3 className="text-2xl font-bold text-blue-700 mb-4">🏥 Institución</h3>
+                                        <ul className="space-y-2 text-gray-700 text-sm md:text-base">
+                                            <li>• <strong>Fundado:</strong> 1955 por comunidad judía</li>
+                                            <li>• <strong>Ubicación:</strong> São Paulo, Brasil</li>
+                                            <li>• <strong>Tipo:</strong> Hospital privado sin fines de lucro</li>
+                                            <li>• <strong>Capacidad:</strong> 674 camas + 8 clínicas</li>
+                                            <li>• <strong>Personal:</strong> 14,400+ empleados</li>
+                                            <li>• <strong>Médicos:</strong> 6,000+ registrados</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-6 rounded-2xl shadow-lg border-l-4 border-green-600">
+                                        <h3 className="text-2xl font-bold text-green-700 mb-4">🏆 Reconocimientos</h3>
+                                        <ul className="space-y-2 text-gray-700 text-sm md:text-base">
+                                            <li>• <strong>#1</strong> Hospital en Latinoamérica (11 años)</li>
+                                            <li>• <strong>Top 30</strong> mejores hospitales del mundo</li>
+                                            <li>• <strong>Primera</strong> institución fuera de USA con JCI</li>
+                                            <li>• Referente en cardiología, oncología</li>
+                                            <li>• Gestiona hospitales públicos y privados</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="col-span-1 md:col-span-2 bg-gradient-to-r from-blue-600 to-blue-700 p-6 rounded-2xl shadow-lg text-white">
+                                        <h3 className="text-2xl font-bold mb-3">🎯 Desafío Principal</h3>
+                                        <p className="text-base md:text-lg leading-relaxed">
+                                            Para 2010-2013, el hospital enfrentaba <strong>fragmentación de datos</strong> en múltiples sistemas 
+                                            desconectados, procesos administrativos ineficientes, y necesidad de <strong>integración de información 
+                                            clínica</strong> para mejorar la toma de decisiones y reducir errores médicos.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 3: FUENTES DE DATOS
+                {
+                    id: 'fuentes',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-green-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <Database className="w-10 h-10 text-green-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Fuentes de Datos</h2>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                                    <div className="bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition-all">
+                                        <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
+                                            <FileText className="w-6 h-6 text-blue-600" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-blue-700 mb-2">Registros Clínicos</h3>
+                                        <ul className="text-xs text-gray-600 space-y-1">
+                                            <li>• Historia clínica electrónica</li>
+                                            <li>• Órdenes médicas</li>
+                                            <li>• Diagnósticos CIE-10</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition-all">
+                                        <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-3">
+                                            <Microscope className="w-6 h-6 text-red-600" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-red-700 mb-2">Laboratorio</h3>
+                                        <ul className="text-xs text-gray-600 space-y-1">
+                                            <li>• Resultados (5M+)</li>
+                                            <li>• Pruebas COVID-19</li>
+                                            <li>• Imágenes diagnósticas</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition-all">
+                                        <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-3">
+                                            <Activity className="w-6 h-6 text-purple-600" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-purple-700 mb-2">Operacionales</h3>
+                                        <ul className="text-xs text-gray-600 space-y-1">
+                                            <li>• Ocupación UCI</li>
+                                            <li>• Quirófanos</li>
+                                            <li>• Stock medicamentos</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition-all">
+                                        <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mb-3">
+                                            <Users className="w-6 h-6 text-orange-600" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-orange-700 mb-2">Demográficos</h3>
+                                        <ul className="text-xs text-gray-600 space-y-1">
+                                            <li>• Edad, género, región</li>
+                                            <li>• Historial visitas</li>
+                                            <li>• Datos seguros</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition-all">
+                                        <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mb-3">
+                                            <TrendingUp className="w-6 h-6 text-green-600" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-green-700 mb-2">Financieros</h3>
+                                        <ul className="text-xs text-gray-600 space-y-1">
+                                            <li>• Facturación</li>
+                                            <li>• Costos</li>
+                                            <li>• Indicadores</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg hover:shadow-2xl transition-all">
+                                        <div className="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center mb-3">
+                                            <Award className="w-6 h-6 text-pink-600" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-pink-700 mb-2">Calidad</h3>
+                                        <ul className="text-xs text-gray-600 space-y-1">
+                                            <li>• Satisfacción</li>
+                                            <li>• Eventos adversos</li>
+                                            <li>• Reingresos</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-blue-600 text-white p-4 rounded-xl shadow-lg">
+                                    <p className="text-sm md:text-base font-semibold text-center">
+                                        📊 <strong>Volumen:</strong> 485,000+ pacientes | 23M+ exámenes | 47,000+ desenlaces
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 4: PROCESO ETL
+                {
+                    id: 'etl',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-purple-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <Database className="w-10 h-10 text-purple-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Proceso ETL</h2>
+                                </div>
+                                
+                                <div className="space-y-4">
+                                    {/* EXTRACTION */}
+                                    <div className="flex flex-col md:flex-row items-center gap-3">
+                                        <div className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 p-4 md:p-6 rounded-xl shadow-lg text-white w-full">
+                                            <h3 className="text-xl md:text-2xl font-bold mb-2">1️⃣ EXTRACCIÓN</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                                                <div>
+                                                    <p className="font-semibold mb-1">Sistemas:</p>
+                                                    <ul className="space-y-1">
+                                                        <li>• EHR (Cerner)</li>
+                                                        <li>• Laboratorio (LIS)</li>
+                                                        <li>• Farmacia</li>
+                                                    </ul>
+                                                </div>
+                                                <div>
+                                                    <p className="font-semibold mb-1">Métodos:</p>
+                                                    <ul className="space-y-1">
+                                                        <li>• Tiempo real</li>
+                                                        <li>• Batch programado</li>
+                                                        <li>• APIs HL7 FHIR</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="hidden md:block text-2xl md:text-4xl text-blue-600">→</div>
+                                    </div>
+                                    
+                                    {/* TRANSFORMATION */}
+                                    <div className="flex flex-col md:flex-row items-center gap-3">
+                                        <div className="flex-1 bg-gradient-to-r from-purple-500 to-purple-600 p-4 md:p-6 rounded-xl shadow-lg text-white w-full">
+                                            <h3 className="text-xl md:text-2xl font-bold mb-2">2️⃣ TRANSFORMACIÓN</h3>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                                                <div>
+                                                    <p className="font-semibold mb-1">Limpieza:</p>
+                                                    <ul className="space-y-1">
+                                                        <li>• Validación calidad</li>
+                                                        <li>• Eliminar duplicados</li>
+                                                        <li>• Valores nulos</li>
+                                                    </ul>
+                                                </div>
+                                                <div>
+                                                    <p className="font-semibold mb-1">Estandarización:</p>
+                                                    <ul className="space-y-1">
+                                                        <li>• OMOP-CDM</li>
+                                                        <li>• SNOMED-CT, LOINC</li>
+                                                        <li>• Anonimización</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div className="mt-3 bg-purple-700 p-2 rounded-lg text-xs">
+                                                <p>🔧 SQL | R-OHDSI | Apache Spark</p>
+                                            </div>
+                                        </div>
+                                        <div className="hidden md:block text-2xl md:text-4xl text-purple-600">→</div>
+                                    </div>
+                                    
+                                    {/* LOAD */}
+                                    <div className="bg-gradient-to-r from-green-500 to-green-600 p-4 md:p-6 rounded-xl shadow-lg text-white">
+                                        <h3 className="text-xl md:text-2xl font-bold mb-2">3️⃣ CARGA</h3>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                                            <div>
+                                                <p className="font-semibold mb-1">Destino:</p>
+                                                <ul className="space-y-1">
+                                                    <li>• Data Warehouse: Cerner</li>
+                                                    <li>• OMOP-CDM</li>
+                                                    <li>• Cloud: AWS</li>
+                                                </ul>
+                                            </div>
+                                            <div>
+                                                <p className="font-semibold mb-1">Estrategia:</p>
+                                                <ul className="space-y-1">
+                                                    <li>• Carga incremental</li>
+                                                    <li>• Tiempo real (críticos)</li>
+                                                    <li>• Backup automático</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-gradient-to-r from-yellow-500 to-orange-500 p-4 rounded-xl shadow-lg text-white">
+                                        <p className="text-sm md:text-base font-bold text-center">
+                                            ⚡ ETL maneja millones de registros diarios con datos limpios y listos para análisis
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 5: HERRAMIENTAS
+                {
+                    id: 'herramientas',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-indigo-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <BarChart3 className="w-10 h-10 text-indigo-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Herramientas y Tecnologías</h2>
+                                </div>
+                                
+                                <div className="space-y-6">
+                                    <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-6 rounded-2xl shadow-2xl text-white">
+                                        <h3 className="text-2xl md:text-3xl font-bold mb-3">🎯 Cerner Millennium</h3>
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs md:text-sm">
+                                            <div className="bg-indigo-800 p-3 rounded-lg">
+                                                <p className="font-bold mb-1">✨ Características:</p>
+                                                <ul className="space-y-1 text-xs">
+                                                    <li>• Primera en Brasil</li>
+                                                    <li>• Portugués</li>
+                                                    <li>• Integración completa</li>
+                                                </ul>
+                                            </div>
+                                            <div className="bg-indigo-800 p-3 rounded-lg">
+                                                <p className="font-bold mb-1">📊 Módulos:</p>
+                                                <ul className="space-y-1 text-xs">
+                                                    <li>• EMR</li>
+                                                    <li>• Orders & Docs</li>
+                                                    <li>• Pharmacy & Lab</li>
+                                                </ul>
+                                            </div>
+                                            <div className="bg-indigo-800 p-3 rounded-lg">
+                                                <p className="font-bold mb-1">🏥 Áreas:</p>
+                                                <ul className="space-y-1 text-xs">
+                                                    <li>• ER, ICU, Oncology</li>
+                                                    <li>• Surgery</li>
+                                                    <li>• Women's Health</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div className="bg-white p-4 rounded-xl shadow-lg border-t-4 border-blue-600">
+                                            <h3 className="text-xl font-bold text-blue-700 mb-3">💾 Almacenamiento</h3>
+                                            <div className="space-y-2 text-sm">
+                                                <div className="bg-blue-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-blue-800">Data Warehouse</p>
+                                                </div>
+                                                <div className="bg-blue-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-blue-800">OMOP-CDM</p>
+                                                </div>
+                                                <div className="bg-blue-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-blue-800">Cloud (AWS)</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="bg-white p-4 rounded-xl shadow-lg border-t-4 border-purple-600">
+                                            <h3 className="text-xl font-bold text-purple-700 mb-3">⚙️ ETL</h3>
+                                            <div className="space-y-2 text-sm">
+                                                <div className="bg-purple-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-purple-800">OHDSI Tools</p>
+                                                </div>
+                                                <div className="bg-purple-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-purple-800">Apache Spark</p>
+                                                </div>
+                                                <div className="bg-purple-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-purple-800">R & Python</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="bg-white p-4 rounded-xl shadow-lg border-t-4 border-green-600">
+                                            <h3 className="text-xl font-bold text-green-700 mb-3">📈 Visualización</h3>
+                                            <div className="space-y-2 text-sm">
+                                                <div className="bg-green-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-green-800">Cerner Dashboards</p>
+                                                </div>
+                                                <div className="bg-green-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-green-800">Tableau / Power BI</p>
+                                                </div>
+                                                <div className="bg-green-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-green-800">Python Libraries</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="bg-white p-4 rounded-xl shadow-lg border-t-4 border-red-600">
+                                            <h3 className="text-xl font-bold text-red-700 mb-3">🤖 Analytics</h3>
+                                            <div className="space-y-2 text-sm">
+                                                <div className="bg-red-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-red-800">Machine Learning</p>
+                                                </div>
+                                                <div className="bg-red-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-red-800">Real-time</p>
+                                                </div>
+                                                <div className="bg-red-50 p-2 rounded-lg">
+                                                    <p className="font-semibold text-red-800">Retrospectivo</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 6: DASHBOARDS
+                {
+                    id: 'dashboards',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-cyan-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <BarChart3 className="w-10 h-10 text-cyan-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Dashboards</h2>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                    <div className="bg-white p-4 rounded-xl shadow-lg">
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                <Activity className="w-5 h-5 text-blue-600" />
+                                            </div>
+                                            <h3 className="text-xl font-bold text-blue-700">Clínico</h3>
+                                        </div>
+                                        <div className="bg-blue-50 p-3 rounded-lg">
+                                            <p className="font-bold text-blue-800 mb-2 text-sm">📊 Métricas:</p>
+                                            <ul className="text-xs text-gray-700 space-y-1">
+                                                <li>• Ocupación UCI tiempo real</li>
+                                                <li>• Alertas deterioro clínico</li>
+                                                <li>• Tiempo de estadía</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg">
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                                                <Microscope className="w-5 h-5 text-red-600" />
+                                            </div>
+                                            <h3 className="text-xl font-bold text-red-700">COVID-19</h3>
+                                        </div>
+                                        <div className="bg-red-50 p-3 rounded-lg">
+                                            <p className="font-bold text-red-800 mb-2 text-sm">🦠 Indicadores:</p>
+                                            <ul className="text-xs text-gray-700 space-y-1">
+                                                <li>• Casos positivos/negativos</li>
+                                                <li>• Tasa mortalidad</li>
+                                                <li>• Ventiladores disponibles</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg">
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                                <TrendingUp className="w-5 h-5 text-green-600" />
+                                            </div>
+                                            <h3 className="text-xl font-bold text-green-700">Operacional</h3>
+                                        </div>
+                                        <div className="bg-green-50 p-3 rounded-lg">
+                                            <p className="font-bold text-green-800 mb-2 text-sm">⚡ Eficiencia:</p>
+                                            <ul className="text-xs text-gray-700 space-y-1">
+                                                <li>• Utilización quirófanos</li>
+                                                <li>• Tiempos espera ER</li>
+                                                <li>• Flujo de pacientes</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg">
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                                <Award className="w-5 h-5 text-purple-600" />
+                                            </div>
+                                            <h3 className="text-xl font-bold text-purple-700">Ejecutivo</h3>
+                                        </div>
+                                        <div className="bg-purple-50 p-3 rounded-lg">
+                                            <p className="font-bold text-purple-800 mb-2 text-sm">📈 KPIs:</p>
+                                            <ul className="text-xs text-gray-700 space-y-1">
+                                                <li>• Indicadores financieros</li>
+                                                <li>• Calidad y seguridad</li>
+                                                <li>• Satisfacción paciente</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-gradient-to-r from-cyan-600 to-cyan-700 p-4 rounded-xl shadow-lg text-white">
+                                    <h3 className="text-xl font-bold mb-3">✨ Características</h3>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                                        <div className="bg-cyan-800 p-2 rounded-lg text-center">
+                                            <p className="font-bold">⏱️ Tiempo Real</p>
+                                        </div>
+                                        <div className="bg-cyan-800 p-2 rounded-lg text-center">
+                                            <p className="font-bold">🎯 Interactivos</p>
+                                        </div>
+                                        <div className="bg-cyan-800 p-2 rounded-lg text-center">
+                                            <p className="font-bold">📱 Responsivos</p>
+                                        </div>
+                                        <div className="bg-cyan-800 p-2 rounded-lg text-center">
+                                            <p className="font-bold">🔒 Seguros</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 7: RESULTADOS
+                {
+                    id: 'resultados',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-emerald-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <Award className="w-10 h-10 text-emerald-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Resultados e Impacto</h2>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                                    <div className="bg-gradient-to-br from-blue-500 to-blue-600 p-4 rounded-xl shadow-lg text-white text-center">
+                                        <div className="text-4xl font-bold mb-2">↓18%</div>
+                                        <p className="text-base font-semibold">Mortalidad</p>
+                                        <p className="text-xs text-blue-100 mt-1">COVID-19</p>
+                                    </div>
+                                    
+                                    <div className="bg-gradient-to-br from-green-500 to-green-600 p-4 rounded-xl shadow-lg text-white text-center">
+                                        <div className="text-4xl font-bold mb-2">100%</div>
+                                        <p className="text-base font-semibold">Digital</p>
+                                        <p className="text-xs text-green-100 mt-1">Sin papel</p>
+                                    </div>
+                                    
+                                    <div className="bg-gradient-to-br from-purple-500 to-purple-600 p-4 rounded-xl shadow-lg text-white text-center">
+                                        <div className="text-4xl font-bold mb-2">23M+</div>
+                                        <p className="text-base font-semibold">Registros</p>
+                                        <p className="text-xs text-purple-100 mt-1">Procesados</p>
+                                    </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                    <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-blue-600">
+                                        <h3 className="text-lg font-bold text-blue-700 mb-2">🏥 Impacto Clínico</h3>
+                                        <ul className="space-y-1 text-xs text-gray-700">
+                                            <li>✓ Reducción errores médicos</li>
+                                            <li>✓ Mejor toma de decisiones</li>
+                                            <li>✓ Identificación temprana riesgos</li>
+                                            <li>✓ Continuidad del cuidado</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-green-600">
+                                        <h3 className="text-lg font-bold text-green-700 mb-2">⚙️ Operacional</h3>
+                                        <ul className="space-y-1 text-xs text-gray-700">
+                                            <li>✓ Eficiencia administrativa</li>
+                                            <li>✓ Optimización recursos</li>
+                                            <li>✓ Reducción tiempos espera</li>
+                                            <li>✓ Mejora facturación</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-purple-600">
+                                        <h3 className="text-lg font-bold text-purple-700 mb-2">🔬 Investigación</h3>
+                                        <ul className="space-y-1 text-xs text-gray-700">
+                                            <li>✓ Repositorio COVID-19</li>
+                                            <li>✓ Estudios retrospectivos</li>
+                                            <li>✓ Colaboración OHDSI</li>
+                                            <li>✓ Publicaciones científicas</li>
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-orange-600">
+                                        <h3 className="text-lg font-bold text-orange-700 mb-2">🏆 Reconocimientos</h3>
+                                        <ul className="space-y-1 text-xs text-gray-700">
+                                            <li>★ #1 Latinoamérica (11 años)</li>
+                                            <li>★ Top 30 mundial (2024)</li>
+                                            <li>★ Acreditación JCI (1999)</li>
+                                            <li>★ Referente digital</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 p-4 rounded-xl shadow-lg text-white text-center">
+                                    <p className="text-base md:text-lg font-bold">
+                                        💡 BI salvó vidas, optimizó recursos y es referente mundial
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 8: CONCLUSIONES
+                {
+                    id: 'conclusiones',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-amber-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <FileText className="w-10 h-10 text-amber-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Reflexiones</h2>
+                                </div>
+                                
+                                <div className="space-y-4">
+                                    <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-4 rounded-xl shadow-lg text-white">
+                                        <h3 className="text-xl font-bold mb-3">🎯 Factores de Éxito</h3>
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                                            <div className="bg-blue-800 p-3 rounded-lg">
+                                                <p className="font-bold mb-1">1. Liderazgo</p>
+                                                <p>Alta dirección apoyó transformación</p>
+                                            </div>
+                                            <div className="bg-blue-800 p-3 rounded-lg">
+                                                <p className="font-bold mb-1">2. Cultura Datos</p>
+                                                <p>Capacitación continua</p>
+                                            </div>
+                                            <div className="bg-blue-800 p-3 rounded-lg">
+                                                <p className="font-bold mb-1">3. Estándares</p>
+                                                <p>Adopción internacional</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-red-600">
+                                        <h3 className="text-xl font-bold text-red-700 mb-3">⚠️ Desafíos y Soluciones</h3>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                            <div className="bg-red-50 p-3 rounded-lg">
+                                                <p className="font-bold text-red-800">❌ Resistencia cambio</p>
+                                                <p className="text-gray-700">✅ Entrenamiento gradual</p>
+                                            </div>
+                                            <div className="bg-red-50 p-3 rounded-lg">
+                                                <p className="font-bold text-red-800">❌ Calidad datos</p>
+                                                <p className="text-gray-700">✅ Validaciones automáticas</p>
+                                            </div>
+                                            <div className="bg-red-50 p-3 rounded-lg">
+                                                <p className="font-bold text-red-800">❌ Complejidad técnica</p>
+                                                <p className="text-gray-700">✅ Alianza con expertos</p>
+                                            </div>
+                                            <div className="bg-red-50 p-3 rounded-lg">
+                                                <p className="font-bold text-red-800">❌ Privacidad</p>
+                                                <p className="text-gray-700">✅ Anonimización LGPD</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-green-600">
+                                        <h3 className="text-xl font-bold text-green-700 mb-3">✅ Mejores Prácticas</h3>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-gray-700">
+                                            <div>• Piloto controlado</div>
+                                            <div>• Involucrar usuarios finales</div>
+                                            <div>• Gobernanza de datos</div>
+                                            <div>• Calidad de datos primero</div>
+                                            <div>• Arquitectura flexible</div>
+                                            <div>• Compartir investigación</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="bg-gradient-to-r from-amber-600 to-amber-700 p-4 rounded-xl shadow-lg text-white">
+                                        <h3 className="text-2xl font-bold mb-3 text-center">💡 Conclusión</h3>
+                                        <p className="text-sm md:text-base leading-relaxed text-center">
+                                            El caso <strong>Albert Einstein</strong> demuestra que BI exitoso requiere 
+                                            <strong> visión estratégica y cultura de datos</strong>. Los resultados comprueban que 
+                                            <strong> los datos bien gestionados salvan vidas</strong>. Modelo replicable en Latinoamérica.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                },
+                
+                // SLIDE 9: REFERENCIAS
+                {
+                    id: 'referencias',
+                    content: (
+                        <div className="slide-content bg-gradient-to-br from-white to-slate-50">
+                            <div className="p-8 md:p-12">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <FileText className="w-10 h-10 text-slate-600" />
+                                    <h2 className="text-3xl md:text-4xl font-bold text-gray-800">Referencias</h2>
+                                </div>
+                                
+                                <div className="flex-1 overflow-y-auto space-y-4 text-sm text-gray-700">
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-blue-600">
+              <p className="font-semibold text-blue-800 mb-1">[1] Cerner Corporation</p>
+              <p>"Hospital Israelita Albert Einstein Selects Cerner Millennium Solutions to Streamline Operations" 
+              Electronic Health Reporter, October 8, 2013. 
+              <a href="https://electronichealthreporter.com" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://electronichealthreporter.com
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-green-600">
+              <p className="font-semibold text-green-800 mb-1">[2] Abrahão et al.</p>
+              <p>"Challenges and opportunities in adopting OMOP-CDM in Brazilian healthcare: a report from Hospital Israelita Albert Einstein" 
+              Einstein (São Paulo), v. 20, p. S1-S16, 2022. 
+              <a href="https://www.ohdsi.org/wp-content/uploads/2023/10/12-Abrahao-BriefReport.pdf" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://www.ohdsi.org/
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-purple-600">
+              <p className="font-semibold text-purple-800 mb-1">[3] FAPESP / Agência FAPESP</p>
+              <p>"Repositório de informações clínicas de COVID-19 no Brasil entra em plena operação" 
+              July 6, 2020. 
+              <a href="https://agencia.fapesp.br/repositorio-de-informacoes-clinicas-de-covid-19-no-brasil" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://agencia.fapesp.br
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-red-600">
+              <p className="font-semibold text-red-800 mb-1">[4] BID Invest</p>
+              <p>"Impacto de la gestión privada de hospitales públicos en los resultados de salud: evidencia del Hospital 
+              Israelita Albert Einstein durante la pandemia de COVID-19" BID Invest Publications, 2020. 
+              <a href="https://idbinvest.org/es/publicaciones" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://idbinvest.org
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-orange-600">
+              <p className="font-semibold text-orange-800 mb-1">[5] Elton Alisson / Agência FAPESP</p>
+              <p>"COVID-19 Data Sharing/BR makes more datasets available" 
+              March 15, 2021. 
+              <a href="https://agencia.fapesp.br/covid-19-data-sharing-br-makes-more-datasets-available/35348/" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://agencia.fapesp.br
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-teal-600">
+              <p className="font-semibold text-teal-800 mb-1">[6] Ehealth Reporter</p>
+              <p>"Albert Einstein Hospital adopts an unprecedented management system in Brazil" 
+              March 14, 2014. 
+              <a href="https://ehealthreporter.com" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://ehealthreporter.com
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-pink-600">
+              <p className="font-semibold text-pink-800 mb-1">[7] Brand Finance</p>
+              <p>"Hospital Israelita Albert Einstein: Brand Strength in Academic Medical Centers" 
+              AMC Hospitals 250 Report, January 2024. 
+              <a href="https://brandfinance.com" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://brandfinance.com
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-indigo-600">
+              <p className="font-semibold text-indigo-800 mb-1">[8] Hospital Italiano de Buenos Aires</p>
+              <p>"Transformación digital en salud: estrategias de Business Intelligence (BI)" 
+              Informática en Salud, 2024. 
+              <a href="https://www.hospitalitaliano.org.ar" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://www.hospitalitaliano.org.ar
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-cyan-600">
+              <p className="font-semibold text-cyan-800 mb-1">[9] Chire Saire, J.E. & Pineda-Briseno, A.</p>
+              <p>"Data Mining Approach to Analyze Covid19 Dataset of Brazilian Patients" 
+              medRxiv preprint, August 15, 2020. 
+              <a href="https://www.medrxiv.org/content/10.1101/2020.08.13.20174508v1" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://www.medrxiv.org
+              </a></p>
+            </div>
+            
+            <div className="bg-white p-4 rounded-lg shadow border-l-4 border-lime-600">
+              <p className="font-semibold text-lime-800 mb-1">[10] Repositório USP</p>
+              <p>"Dados COVID Hospital Israelita Albert Einstein - Data Sharing FAPESP" 
+              Universidade de São Paulo Digital Repository, June 30, 2020. 
+              <a href="https://repositoriodatasharingfapesp.uspdigital.usp.br/handle/item/98" className="text-blue-600 underline ml-1" target="_blank" rel="noopener">
+                https://repositoriodatasharingfapesp.uspdigital.usp.br
+              </a></p>
+            </div>
+                                    
+                                    <div className="bg-gradient-to-r from-slate-700 to-slate-800 p-4 rounded-lg shadow-lg text-white">
+                                        <p className="text-center text-xs md:text-sm font-semibold">
+                                            📚 Referencias consultadas en octubre 2025
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                }
+            ];
+
+            const nextSlide = () => {
+                if (currentSlide < slides.length - 1) {
+                    setCurrentSlide(currentSlide + 1);
+                }
+            };
+
+            const prevSlide = () => {
+                if (currentSlide > 0) {
+                    setCurrentSlide(currentSlide - 1);
+                }
+            };
+
+            // Navegación con teclado
+            React.useEffect(() => {
+                const handleKeyPress = (e) => {
+                    if (e.key === 'ArrowRight') nextSlide();
+                    if (e.key === 'ArrowLeft') prevSlide();
+                };
+                window.addEventListener('keydown', handleKeyPress);
+                return () => window.removeEventListener('keydown', handleKeyPress);
+            }, [currentSlide]);
+
+            return (
+                <div className="w-full h-screen bg-gray-900 flex flex-col">
+                    {/* Barra superior */}
+                    <div className="bg-gray-800 px-4 md:px-6 py-3 flex items-center justify-between border-b border-gray-700">
+                        <div className="flex items-center gap-2 md:gap-3">
+                            <Activity className="w-5 h-5 md:w-6 md:h-6 text-blue-400" />
+                            <span className="text-white font-semibold text-sm md:text-base">BI en Salud - Hospital Albert Einstein</span>
+                        </div>
+                        <div className="flex items-center gap-2 md:gap-4">
+                            <span className="text-gray-400 text-xs md:text-sm">
+                                {currentSlide + 1}/{slides.length}
+                            </span>
+                            <div className="hidden md:flex gap-1">
+                                {slides.map((_, index) => (
+                                    <div
+                                        key={index}
+                                        className={`h-2 rounded-full transition-all ${
+                                            index === currentSlide 
+                                                ? 'w-8 bg-blue-500' 
+                                                : index < currentSlide 
+                                                    ? 'w-2 bg-blue-700' 
+                                                    : 'w-2 bg-gray-600'
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Contenido */}
+                    <div className="flex-1 overflow-hidden">
+                        {slides[currentSlide].content}
+                    </div>
+
+                    {/* Controles */}
+                    <div className="bg-gray-800 px-4 md:px-6 py-3 md:py-4 flex items-center justify-between border-t border-gray-700">
+                        <button
+                            onClick={prevSlide}
+                            disabled={currentSlide === 0}
+                            className={`flex items-center gap-2 px-3 md:px-6 py-2 md:py-3 rounded-lg font-semibold transition-all text-sm md:text-base ${
+                                currentSlide === 0
+                                    ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                            }`}
+                        >
+                            <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
+                            <span className="hidden md:inline">Anterior</span>
+                        </button>
+
+                        <div className="text-gray-400 text-xs md:text-sm text-center">
+                            <p className="font-semibold text-white">{slides[currentSlide].id.toUpperCase()}</p>
+                            <p className="hidden md:block text-xs mt-1">← → para navegar</p>
+                        </div>
+
+                        <button
+                            onClick={nextSlide}
+                            disabled={currentSlide === slides.length - 1}
+                            className={`flex items-center gap-2 px-3 md:px-6 py-2 md:py-3 rounded-lg font-semibold transition-all text-sm md:text-base ${
+                                currentSlide === slides.length - 1
+                                    ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                            }`}
+                        >
+                            <span className="hidden md:inline">Siguiente</span>
+                            <ChevronRight className="w-4 h-4 md:w-5 md:h-5" />
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Renderizar la aplicación
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<InfografiaBI />);
+    </script>
+</body>
+</html>
